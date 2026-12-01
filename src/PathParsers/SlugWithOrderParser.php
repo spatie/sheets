@@ -12,7 +12,7 @@ class SlugWithOrderParser implements PathParser
 
         $filename = array_pop($parts);
 
-        [$order, $slug] = explode('.', $filename);
+        [$order, $slug] = explode('.', preg_replace('/\.[^.]*$/', '', $filename), 2);
 
         return [
             'order' => $order,

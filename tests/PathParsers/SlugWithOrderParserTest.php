@@ -33,4 +33,17 @@ class SlugWithOrderParserTest extends TestCase
 
         $this->assertEquals($expected, $slugWithOrderParser->parse('pages/1.hello-world.md'));
     }
+
+    #[Test]
+    public function it_keeps_dots_in_the_slug()
+    {
+        $slugWithOrderParser = new SlugWithOrderParser();
+
+        $expected = [
+            'order' => 1,
+            'slug' => 'php-8.4-release',
+        ];
+
+        $this->assertEquals($expected, $slugWithOrderParser->parse('1.php-8.4-release.md'));
+    }
 }
