@@ -13,7 +13,7 @@ class SlugWithDateParser implements PathParser
 
         $filename = array_pop($parts);
 
-        [$date, $slug] = explode('.', $filename);
+        [$date, $slug] = explode('.', preg_replace('/\.[^.]*$/', '', $filename), 2);
 
         return [
             'date' => Carbon::parse($date),
