@@ -34,4 +34,17 @@ class SlugWithDateParserTest extends TestCase
 
         $this->assertEquals($expected, $slugWithDateParser->parse('pages/1992-02-01.hello-world.md'));
     }
+
+    #[Test]
+    public function it_keeps_dots_in_the_slug()
+    {
+        $slugWithDateParser = new SlugWithDateParser();
+
+        $expected = [
+            'date' => Carbon::parse('1992-02-01'),
+            'slug' => 'php-8.4-release',
+        ];
+
+        $this->assertEquals($expected, $slugWithDateParser->parse('1992-02-01.php-8.4-release.md'));
+    }
 }
