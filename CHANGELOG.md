@@ -2,6 +2,16 @@
 
 All notable changes to `sheets` will be documented in this file
 
+## 1.12.4 - 2026-12-16
+
+### Fixed
+
+- Preserve dots in slugs when filenames or parent directories contain dots (#93).
+
+Existing files such as `php-8.4-release.md` now produce `php-8.4-release` instead of the previously truncated `php-8`.
+
+**Full changelog:** https://github.com/spatie/sheets/compare/1.12.3...1.12.4
+
 ## 1.12.3 - 2026-02-21
 
 Support Laravel 13
