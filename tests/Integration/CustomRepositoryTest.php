@@ -1,42 +1,35 @@
 <?php
 
-namespace Spatie\Sheets\Tests\Integration;
-
 use Illuminate\Support\Collection;
-use PHPUnit\Framework\Attributes\Test;
 use Spatie\Sheets\Repository;
 use Spatie\Sheets\Sheet;
 use Spatie\Sheets\Sheets;
 
-class CustomRepositoryTest extends TestCase
-{
-    #[Test]
-    public function it_can_maintain_a_collection_with_a_custom_repository()
-    {
-        $documents = $this->app->make(Sheets::class)->all();
+it('can maintain a collection with a custom repository', function () {
+    $documents = $this->app->make(Sheets::class)->all();
 
-        $this->assertInstanceOf(Collection::class, $documents);
-        $this->assertCount(2, $documents);
-        $this->assertContainsOnlyInstancesOf(Sheet::class, $documents);
+    expect($documents)->toBeInstanceOf(Collection::class);
+    expect($documents)->toHaveCount(2);
+    $this->assertContainsOnlyInstancesOf(Sheet::class, $documents);
 
-        $this->assertEquals('foo', $documents[0]->path);
-        $this->assertEquals('bar', $documents[0]->foo);
+    expect($documents[0]->path)->toEqual('foo');
+    expect($documents[0]->foo)->toEqual('bar');
 
-        $this->assertEquals('bar', $documents[1]->path);
-        $this->assertEquals('bar', $documents[1]->foo);
-    }
+    expect($documents[1]->path)->toEqual('bar');
+    expect($documents[1]->foo)->toEqual('bar');
+});
 
-    protected function getEnvironmentSetUp($app)
-    {
-        $app['config']->set('sheets', [
-            'collections' => [
-                'null' => [
-                    'repository' => StaticRepository::class,
-                ],
+beforeEach(function () {
+    $app = $this->app;
+
+    $app['config']->set('sheets', [
+        'collections' => [
+            'null' => [
+                'repository' => StaticRepository::class,
             ],
-        ]);
-    }
-}
+        ],
+    ]);
+});
 
 final class StaticRepository implements Repository
 {

@@ -1,54 +1,47 @@
 <?php
 
-namespace Spatie\Sheets\Tests\Integration;
-
 use Illuminate\Support\Collection;
-use PHPUnit\Framework\Attributes\Test;
 use Spatie\Sheets\PathParsers\SlugWithDateParser;
 use Spatie\Sheets\Sheets;
 use Spatie\Sheets\Tests\Integration\DummySheets\Page;
 use Spatie\Sheets\Tests\Integration\DummySheets\Post;
 
-class MultipleCollectionsTest extends TestCase
-{
-    #[Test]
-    public function it_can_maintain_multiple_collections()
-    {
-        $content = $this->app->make(Sheets::class)->collection('content')->all();
+it('can maintain multiple collections', function () {
+    $content = $this->app->make(Sheets::class)->collection('content')->all();
 
-        $this->assertInstanceOf(Collection::class, $content);
-        $this->assertCount(2, $content);
-        $this->assertContainsOnlyInstancesOf(Page::class, $content);
+    expect($content)->toBeInstanceOf(Collection::class);
+    expect($content)->toHaveCount(2);
+    $this->assertContainsOnlyInstancesOf(Page::class, $content);
 
-        $posts = $this->app->make(Sheets::class)->collection('posts')->all();
+    $posts = $this->app->make(Sheets::class)->collection('posts')->all();
 
-        $this->assertInstanceOf(Collection::class, $posts);
-        $this->assertCount(1, $posts);
-        $this->assertContainsOnlyInstancesOf(Post::class, $posts);
-    }
+    expect($posts)->toBeInstanceOf(Collection::class);
+    expect($posts)->toHaveCount(1);
+    $this->assertContainsOnlyInstancesOf(Post::class, $posts);
+});
 
-    protected function getEnvironmentSetUp($app)
-    {
-        $app['config']->set('filesystems.disks.content', [
-            'driver' => 'local',
-            'root' => __DIR__.'/../fixtures/content',
-        ]);
+beforeEach(function () {
+    $app = $this->app;
 
-        $app['config']->set('filesystems.disks.posts', [
-            'driver' => 'local',
-            'root' => __DIR__.'/../fixtures/posts',
-        ]);
+    $app['config']->set('filesystems.disks.content', [
+        'driver' => 'local',
+        'root' => __DIR__.'/../fixtures/content',
+    ]);
 
-        $app['config']->set('sheets', [
-            'collections' => [
-                'content' => [
-                    'sheet_class' => Page::class,
-                ],
-                'posts' => [
-                    'path_parser' => SlugWithDateParser::class,
-                    'sheet_class' => Post::class,
-                ],
+    $app['config']->set('filesystems.disks.posts', [
+        'driver' => 'local',
+        'root' => __DIR__.'/../fixtures/posts',
+    ]);
+
+    $app['config']->set('sheets', [
+        'collections' => [
+            'content' => [
+                'sheet_class' => Page::class,
             ],
-        ]);
-    }
-}
+            'posts' => [
+                'path_parser' => SlugWithDateParser::class,
+                'sheet_class' => Post::class,
+            ],
+        ],
+    ]);
+});

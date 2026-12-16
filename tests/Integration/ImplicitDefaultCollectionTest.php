@@ -1,70 +1,58 @@
 <?php
 
-namespace Spatie\Sheets\Tests\Integration;
-
-use PHPUnit\Framework\Attributes\Test;
+use RuntimeException;
 use Spatie\Sheets\PathParsers\SlugWithDateParser;
 use Spatie\Sheets\Sheets;
 use Spatie\Sheets\Tests\Integration\DummySheets\Page;
 use Spatie\Sheets\Tests\Integration\DummySheets\Post;
 
-class ImplicitDefaultCollectionTest extends TestCase
-{
-    #[Test]
-    public function it_defaults_to_the_first_collection_if_no_default_is_provided()
-    {
-        $content = $this->app->make(Sheets::class)->all();
+it('defaults to the first collection if no default is provided', function () {
+    $content = $this->app->make(Sheets::class)->all();
 
-        $this->assertCount(2, $content);
-        $this->assertContainsOnlyInstancesOf(Page::class, $content);
-    }
+    expect($content)->toHaveCount(2);
+    $this->assertContainsOnlyInstancesOf(Page::class, $content);
+});
 
-    #[Test]
-    public function it_throws_exception_on_non_existed_collections()
-    {
-        $this->expectException(\RuntimeException::class);
-        $this->expectExceptionMessage("Collection `invalid_collection` doesn't exist");
+it('throws exception on non existed collections', function () {
+    $this->expectException(RuntimeException::class);
+    $this->expectExceptionMessage("Collection `invalid_collection` doesn't exist");
 
-        $content = $this->app->make(Sheets::class)->collection('invalid_collection');
-    }
+    $content = $this->app->make(Sheets::class)->collection('invalid_collection');
+});
 
-    #[Test]
-    public function it_can_get_null_on_the_default_collection()
-    {
-        $this->assertNull($this->app->make(Sheets::class)->get('non_existed_collections'));
-    }
+it('can get null on the default collection', function () {
+    expect($this->app->make(Sheets::class)->get('non_existed_collections'))->toBeNull();
+});
 
-    #[Test]
-    public function it_throws_exception_on_set_default_collection()
-    {
-        $this->expectException(\RuntimeException::class);
-        $this->expectExceptionMessage("Can't set default collection `no_registered_collections` because it isn't registered.");
+it('throws exception on set default collection', function () {
+    $this->expectException(RuntimeException::class);
+    $this->expectExceptionMessage("Can't set default collection `no_registered_collections` because it isn't registered.");
 
-        $this->app->make(Sheets::class)->setDefaultCollection('no_registered_collections');
-    }
+    $this->app->make(Sheets::class)->setDefaultCollection('no_registered_collections');
+});
 
-    protected function getEnvironmentSetUp($app)
-    {
-        $app['config']->set('filesystems.disks.content', [
-            'driver' => 'local',
-            'root' => __DIR__.'/../fixtures/content',
-        ]);
+beforeEach(function () {
+    $app = $this->app;
 
-        $app['config']->set('filesystems.disks.posts', [
-            'driver' => 'local',
-            'root' => __DIR__.'/../fixtures/posts',
-        ]);
+    $app['config']->set('filesystems.disks.content', [
+        'driver' => 'local',
+        'root' => __DIR__.'/../fixtures/content',
+    ]);
 
-        $app['config']->set('sheets', [
-            'collections' => [
-                'content' => [
-                    'sheet_class' => Page::class,
-                ],
-                'posts' => [
-                    'path_parser' => SlugWithDateParser::class,
-                    'sheet_class' => Post::class,
-                ],
+    $app['config']->set('filesystems.disks.posts', [
+        'driver' => 'local',
+        'root' => __DIR__.'/../fixtures/posts',
+    ]);
+
+    $app['config']->set('sheets', [
+        'collections' => [
+            'content' => [
+                'sheet_class' => Page::class,
             ],
-        ]);
-    }
-}
+            'posts' => [
+                'path_parser' => SlugWithDateParser::class,
+                'sheet_class' => Post::class,
+            ],
+        ],
+    ]);
+});
