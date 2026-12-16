@@ -1,48 +1,41 @@
 <?php
 
-namespace Spatie\Sheets\Tests\Integration;
-
-use PHPUnit\Framework\Attributes\Test;
 use Spatie\Sheets\PathParsers\SlugWithDateParser;
 use Spatie\Sheets\Sheets;
 use Spatie\Sheets\Tests\Integration\DummySheets\Page;
 use Spatie\Sheets\Tests\Integration\DummySheets\Post;
 
-class ExplicitDefaultCollectionTest extends TestCase
-{
-    #[Test]
-    public function it_accepts_an_explicit_default_collection()
-    {
-        $posts = $this->app->make(Sheets::class)->all();
+it('accepts an explicit default collection', function () {
+    $posts = $this->app->make(Sheets::class)->all();
 
-        $this->assertCount(1, $posts);
-        $this->assertContainsOnlyInstancesOf(Post::class, $posts);
-    }
+    expect($posts)->toHaveCount(1);
+    $this->assertContainsOnlyInstancesOf(Post::class, $posts);
+});
 
-    protected function getEnvironmentSetUp($app)
-    {
-        $app['config']->set('filesystems.disks.content', [
-            'driver' => 'local',
-            'root' => __DIR__.'/../fixtures/content',
-        ]);
+beforeEach(function () {
+    $app = $this->app;
 
-        $app['config']->set('filesystems.disks.posts', [
-            'driver' => 'local',
-            'root' => __DIR__.'/../fixtures/posts',
-        ]);
+    $app['config']->set('filesystems.disks.content', [
+        'driver' => 'local',
+        'root' => __DIR__.'/../fixtures/content',
+    ]);
 
-        $app['config']->set('sheets', [
-            'default_collection' => 'posts',
+    $app['config']->set('filesystems.disks.posts', [
+        'driver' => 'local',
+        'root' => __DIR__.'/../fixtures/posts',
+    ]);
 
-            'collections' => [
-                'content' => [
-                    'sheet_class' => Page::class,
-                ],
-                'posts' => [
-                    'path_parser' => SlugWithDateParser::class,
-                    'sheet_class' => Post::class,
-                ],
+    $app['config']->set('sheets', [
+        'default_collection' => 'posts',
+
+        'collections' => [
+            'content' => [
+                'sheet_class' => Page::class,
             ],
-        ]);
-    }
-}
+            'posts' => [
+                'path_parser' => SlugWithDateParser::class,
+                'sheet_class' => Post::class,
+            ],
+        ],
+    ]);
+});

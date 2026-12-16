@@ -1,129 +1,109 @@
 <?php
 
-namespace Spatie\Sheets\Tests\Repositories;
-
 use Illuminate\Support\Collection;
 use Illuminate\Support\LazyCollection;
-use PHPUnit\Framework\Attributes\Test;
 use Spatie\Sheets\Repositories\FilesystemRepository;
 use Spatie\Sheets\Sheet;
 use Spatie\Sheets\Tests\Concerns\UsesFactory;
 use Spatie\Sheets\Tests\Concerns\UsesFilesystem;
-use Spatie\Sheets\Tests\TestCase;
 
-class FilesystemRepositoryTest extends TestCase
-{
-    use UsesFactory;
-    use UsesFilesystem;
+pest()->use(UsesFactory::class, UsesFilesystem::class);
 
-    #[Test]
-    public function it_can_get_a_sheet()
-    {
-        $filesystemRepository = new FilesystemRepository(
-            $this->createFactory(),
-            $this->createFilesystem()
-        );
+it('can get a sheet', function () {
+    $filesystemRepository = new FilesystemRepository(
+        $this->createFactory(),
+        $this->createFilesystem()
+    );
 
-        $sheet = $filesystemRepository->get('hello-world');
+    $sheet = $filesystemRepository->get('hello-world');
 
-        $this->assertInstanceOf(Sheet::class, $sheet);
-        $this->assertEquals('hello-world', $sheet->slug);
-        $this->assertEquals('Hello, world!', $sheet->title);
-        $this->assertEquals("<h1>Hello, world!</h1>\n", $sheet->contents);
-    }
+    expect($sheet)->toBeInstanceOf(Sheet::class);
+    expect($sheet->slug)->toEqual('hello-world');
+    expect($sheet->title)->toEqual('Hello, world!');
+    expect($sheet->contents)->toEqual("<h1>Hello, world!</h1>\n");
+});
 
-    #[Test]
-    public function it_can_get_all_sheets()
-    {
-        $filesystemRepository = new FilesystemRepository(
-            $this->createFactory(),
-            $this->createFilesystem()
-        );
+it('can get all sheets', function () {
+    $filesystemRepository = new FilesystemRepository(
+        $this->createFactory(),
+        $this->createFilesystem()
+    );
 
-        $sheets = $filesystemRepository->all();
+    $sheets = $filesystemRepository->all();
 
-        $this->assertInstanceOf(Collection::class, $sheets);
-        $this->assertCount(2, $sheets);
+    expect($sheets)->toBeInstanceOf(Collection::class);
+    expect($sheets)->toHaveCount(2);
 
-        $this->assertInstanceOf(Sheet::class, $sheets[0]);
-        $this->assertEquals('foo-bar', $sheets[0]->slug);
-        $this->assertEquals('Foo bar', $sheets[0]->title);
-        $this->assertEquals("<h1>Foo bar</h1>\n", $sheets[0]->contents);
+    expect($sheets[0])->toBeInstanceOf(Sheet::class);
+    expect($sheets[0]->slug)->toEqual('foo-bar');
+    expect($sheets[0]->title)->toEqual('Foo bar');
+    expect($sheets[0]->contents)->toEqual("<h1>Foo bar</h1>\n");
 
-        $this->assertInstanceOf(Sheet::class, $sheets[1]);
-        $this->assertEquals('hello-world', $sheets[1]->slug);
-        $this->assertEquals('Hello, world!', $sheets[1]->title);
-        $this->assertEquals("<h1>Hello, world!</h1>\n", $sheets[1]->contents);
-    }
+    expect($sheets[1])->toBeInstanceOf(Sheet::class);
+    expect($sheets[1]->slug)->toEqual('hello-world');
+    expect($sheets[1]->title)->toEqual('Hello, world!');
+    expect($sheets[1]->contents)->toEqual("<h1>Hello, world!</h1>\n");
+});
 
-    #[Test]
-    public function it_can_get_all_sheets_as_lazy_collection()
-    {
-        $filesystemRepository = new FilesystemRepository(
-            $this->createFactory(),
-            $this->createFilesystem()
-        );
+it('can get all sheets as lazy collection', function () {
+    $filesystemRepository = new FilesystemRepository(
+        $this->createFactory(),
+        $this->createFilesystem()
+    );
 
-        $sheets = $filesystemRepository->allLazy();
+    $sheets = $filesystemRepository->allLazy();
 
-        $this->assertInstanceOf(LazyCollection::class, $sheets);
-        $this->assertCount(2, $sheets);
+    expect($sheets)->toBeInstanceOf(LazyCollection::class);
+    expect($sheets)->toHaveCount(2);
 
-        $this->assertInstanceOf(Sheet::class, $sheets->get(0));
-        $this->assertEquals('foo-bar', $sheets->get(0)->slug);
-        $this->assertEquals('Foo bar', $sheets->get(0)->title);
-        $this->assertEquals("<h1>Foo bar</h1>\n", $sheets->get(0)->contents);
+    expect($sheets->get(0))->toBeInstanceOf(Sheet::class);
+    expect($sheets->get(0)->slug)->toEqual('foo-bar');
+    expect($sheets->get(0)->title)->toEqual('Foo bar');
+    expect($sheets->get(0)->contents)->toEqual("<h1>Foo bar</h1>\n");
 
-        $this->assertInstanceOf(Sheet::class, $sheets->get(1));
-        $this->assertEquals('hello-world', $sheets->get(1)->slug);
-        $this->assertEquals('Hello, world!', $sheets->get(1)->title);
-        $this->assertEquals("<h1>Hello, world!</h1>\n", $sheets->get(1)->contents);
-    }
+    expect($sheets->get(1))->toBeInstanceOf(Sheet::class);
+    expect($sheets->get(1)->slug)->toEqual('hello-world');
+    expect($sheets->get(1)->title)->toEqual('Hello, world!');
+    expect($sheets->get(1)->contents)->toEqual("<h1>Hello, world!</h1>\n");
+});
 
-    #[Test]
-    public function it_can_get_null_on_non_existed_path()
-    {
-        $filesystemRepository = new FilesystemRepository(
-            $this->createFactory(),
-            $this->createFilesystem()
-        );
+it('can get null on non existed path', function () {
+    $filesystemRepository = new FilesystemRepository(
+        $this->createFactory(),
+        $this->createFilesystem()
+    );
 
-        $this->assertNull($filesystemRepository->get('invalid_path'));
-    }
+    expect($filesystemRepository->get('invalid_path'))->toBeNull();
+});
 
-    #[Test]
-    public function it_gets_the_same_sheet_instance()
-    {
-        $filesystemRepository = new FilesystemRepository(
-            $this->createFactory(),
-            $this->createFilesystem()
-        );
+it('gets the same sheet instance', function () {
+    $filesystemRepository = new FilesystemRepository(
+        $this->createFactory(),
+        $this->createFilesystem()
+    );
 
-        $sheet1 = $filesystemRepository->get('hello-world');
-        $this->assertInstanceOf(Sheet::class, $sheet1);
+    $sheet1 = $filesystemRepository->get('hello-world');
+    expect($sheet1)->toBeInstanceOf(Sheet::class);
 
-        $sheet2 = $filesystemRepository->get('hello-world.md');
-        $this->assertInstanceOf(Sheet::class, $sheet2);
+    $sheet2 = $filesystemRepository->get('hello-world.md');
+    expect($sheet2)->toBeInstanceOf(Sheet::class);
 
-        $this->assertSame($sheet1, $sheet2);
-    }
+    expect($sheet2)->toBe($sheet1);
+});
 
-    #[Test]
-    public function it_can_forget_a_cached_sheet()
-    {
-        $filesystemRepository = new FilesystemRepository(
-            $this->createFactory(),
-            $this->createFilesystem()
-        );
+it('can forget a cached sheet', function () {
+    $filesystemRepository = new FilesystemRepository(
+        $this->createFactory(),
+        $this->createFilesystem()
+    );
 
-        $sheet1 = $filesystemRepository->get('hello-world');
-        $this->assertInstanceOf(Sheet::class, $sheet1);
+    $sheet1 = $filesystemRepository->get('hello-world');
+    expect($sheet1)->toBeInstanceOf(Sheet::class);
 
-        $filesystemRepository->forget('hello-world');
+    $filesystemRepository->forget('hello-world');
 
-        $sheet2 = $filesystemRepository->get('hello-world');
-        $this->assertInstanceOf(Sheet::class, $sheet2);
+    $sheet2 = $filesystemRepository->get('hello-world');
+    expect($sheet2)->toBeInstanceOf(Sheet::class);
 
-        $this->assertNotSame($sheet1, $sheet2);
-    }
-}
+    $this->assertNotSame($sheet1, $sheet2);
+});

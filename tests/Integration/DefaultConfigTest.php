@@ -1,53 +1,42 @@
 <?php
 
-namespace Spatie\Sheets\Tests\Integration;
-
 use Illuminate\Support\Collection;
-use PHPUnit\Framework\Attributes\Test;
 use Spatie\Sheets\Sheet;
 use Spatie\Sheets\Sheets;
 
-class DefaultConfigTest extends TestCase
-{
-    #[Test]
-    public function it_can_maintain_a_default_collection()
-    {
-        $content = $this->app->make(Sheets::class)->all();
+it('can maintain a default collection', function () {
+    $content = $this->app->make(Sheets::class)->all();
 
-        $this->assertInstanceOf(Collection::class, $content);
-        $this->assertCount(2, $content);
-        $this->assertContainsOnlyInstancesOf(Sheet::class, $content);
-    }
+    expect($content)->toBeInstanceOf(Collection::class);
+    expect($content)->toHaveCount(2);
+    $this->assertContainsOnlyInstancesOf(Sheet::class, $content);
+});
 
-    #[Test]
-    public function it_can_retrieve_a_default_collection_via_helper()
-    {
-        $content = sheets()->all();
+it('can retrieve a default collection via helper', function () {
+    $content = sheets()->all();
 
-        $this->assertInstanceOf(Collection::class, $content);
-        $this->assertCount(2, $content);
-        $this->assertContainsOnlyInstancesOf(Sheet::class, $content);
-    }
+    expect($content)->toBeInstanceOf(Collection::class);
+    expect($content)->toHaveCount(2);
+    $this->assertContainsOnlyInstancesOf(Sheet::class, $content);
+});
 
-    #[Test]
-    public function it_can_retrieve_an_explicit_collection_via_helper()
-    {
-        $content = sheets('content')->all();
+it('can retrieve an explicit collection via helper', function () {
+    $content = sheets('content')->all();
 
-        $this->assertInstanceOf(Collection::class, $content);
-        $this->assertCount(2, $content);
-        $this->assertContainsOnlyInstancesOf(Sheet::class, $content);
-    }
+    expect($content)->toBeInstanceOf(Collection::class);
+    expect($content)->toHaveCount(2);
+    $this->assertContainsOnlyInstancesOf(Sheet::class, $content);
+});
 
-    protected function getEnvironmentSetUp($app)
-    {
-        $app['config']->set('filesystems.disks.content', [
-            'driver' => 'local',
-            'root' => __DIR__.'/../fixtures/content',
-        ]);
+beforeEach(function () {
+    $app = $this->app;
 
-        $app['config']->set('sheets', [
-            'collections' => ['content'],
-        ]);
-    }
-}
+    $app['config']->set('filesystems.disks.content', [
+        'driver' => 'local',
+        'root' => __DIR__.'/../fixtures/content',
+    ]);
+
+    $app['config']->set('sheets', [
+        'collections' => ['content'],
+    ]);
+});

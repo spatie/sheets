@@ -1,147 +1,116 @@
 <?php
 
-namespace Spatie\Sheets\Tests;
-
-use ArrayAccess;
 use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Contracts\Support\Jsonable;
-use JsonSerializable;
-use PHPUnit\Framework\Attributes\Test;
-use ReflectionClass;
 use Spatie\Sheets\Sheet;
 
-class SheetTest extends TestCase
-{
-    #[Test]
-    public function it_can_create_a_sheet_with_attributes()
-    {
-        $attributes = [
-            'foo' => 'bar',
-            'hello' => 'world',
-        ];
-        $sheet = new Sheet($attributes);
+it('can create a sheet with attributes', function () {
+    $attributes = [
+        'foo' => 'bar',
+        'hello' => 'world',
+    ];
+    $sheet = new Sheet($attributes);
 
-        $reflection = (new ReflectionClass($sheet))->getProperty('attributes');
-        $reflection->setAccessible(true);
+    $reflection = (new ReflectionClass($sheet))->getProperty('attributes');
+    $reflection->setAccessible(true);
 
-        $this->assertEquals($attributes, $reflection->getValue($sheet));
-    }
+    expect($reflection->getValue($sheet))->toEqual($attributes);
+});
 
-    #[Test]
-    public function it_can_get_a_specific_attribute()
-    {
-        $sheet = new Sheet(['foo' => 'bar']);
+it('can get a specific attribute', function () {
+    $sheet = new Sheet(['foo' => 'bar']);
 
-        $this->assertEquals('bar', $sheet->foo);
-    }
+    expect($sheet->foo)->toEqual('bar');
+});
 
-    #[Test]
-    public function it_can_get_null_for_a_non_existing_attribute()
-    {
-        $sheet = new Sheet();
+it('can get null for a non existing attribute', function () {
+    $sheet = new Sheet();
 
-        $this->assertNull($sheet->unknown);
-    }
+    expect($sheet->unknown)->toBeNull();
+});
 
-    #[Test]
-    public function it_can_set_a_specific_attribute()
-    {
-        $sheet = new Sheet();
+it('can set a specific attribute', function () {
+    $sheet = new Sheet();
 
-        $sheet->foo = 'bar';
+    $sheet->foo = 'bar';
 
-        $reflection = (new ReflectionClass($sheet))->getProperty('attributes');
-        $reflection->setAccessible(true);
+    $reflection = (new ReflectionClass($sheet))->getProperty('attributes');
+    $reflection->setAccessible(true);
 
-        $this->assertEquals(['foo' => 'bar'], $reflection->getValue($sheet));
-    }
+    expect($reflection->getValue($sheet))->toEqual(['foo' => 'bar']);
+});
 
-    #[Test]
-    public function it_can_be_extended_with_accessor()
-    {
-        $child = new class extends Sheet {
-            public function getFooAttribute($original)
-            {
-                return 'baz';
-            }
-        };
+it('can be extended with accessor', function () {
+    $child = new class extends Sheet {
+        public function getFooAttribute($original)
+        {
+            return 'baz';
+        }
+    };
 
-        $sheet = new $child(['foo' => 'bar']);
+    $sheet = new $child(['foo' => 'bar']);
 
-        $this->assertNotEquals('bar', $sheet->foo);
-        $this->assertEquals('baz', $sheet->foo);
-    }
+    $this->assertNotEquals('bar', $sheet->foo);
+    expect($sheet->foo)->toEqual('baz');
+});
 
-    #[Test]
-    public function it_can_be_transformed_to_array_with_accessor()
-    {
-        $child = new class extends Sheet {
-            public function getFooAttribute($original)
-            {
-                return 'baz';
-            }
-        };
+it('can be transformed to array with accessor', function () {
+    $child = new class extends Sheet {
+        public function getFooAttribute($original)
+        {
+            return 'baz';
+        }
+    };
 
-        $sheet = new $child([
-            'foo' => 'bar',
-            'lorem' => 'ipsum',
-        ]);
+    $sheet = new $child([
+        'foo' => 'bar',
+        'lorem' => 'ipsum',
+    ]);
 
-        $this->assertEquals([
-            'foo' => 'baz',
-            'lorem' => 'ipsum',
-        ], $sheet->toArray());
-    }
+    expect($sheet->toArray())->toEqual([
+        'foo' => 'baz',
+        'lorem' => 'ipsum',
+    ]);
+});
 
-    #[Test]
-    public function it_implements_array_access()
-    {
-        $sheet = new Sheet(['foo' => 'bar']);
+it('implements array access', function () {
+    $sheet = new Sheet(['foo' => 'bar']);
 
-        $this->assertInstanceOf(ArrayAccess::class, $sheet);
-        $this->assertEquals('bar', $sheet['foo']);
-        $this->assertNull($sheet['unknown']);
+    expect($sheet)->toBeInstanceOf(ArrayAccess::class);
+    expect($sheet['foo'])->toEqual('bar');
+    expect($sheet['unknown'])->toBeNull();
 
-        unset($sheet['foo']);
-        $this->assertNull($sheet['foo']);
+    unset($sheet['foo']);
+    expect($sheet['foo'])->toBeNull();
 
-        $sheet['foo'] = 'baz';
-        $this->assertEquals('baz', $sheet['foo']);
-    }
+    $sheet['foo'] = 'baz';
+    expect($sheet['foo'])->toEqual('baz');
+});
 
-    #[Test]
-    public function it_can_be_transformed_to_an_array()
-    {
-        $sheet = new Sheet(['foo' => 'bar']);
+it('can be transformed to an array', function () {
+    $sheet = new Sheet(['foo' => 'bar']);
 
-        $this->assertInstanceOf(Arrayable::class, $sheet);
-        $this->assertEquals(['foo' => 'bar'], $sheet->toArray());
-    }
+    expect($sheet)->toBeInstanceOf(Arrayable::class);
+    expect($sheet->toArray())->toEqual(['foo' => 'bar']);
+});
 
-    #[Test]
-    public function it_can_be_transformed_to_json()
-    {
-        $sheet = new Sheet(['foo' => 'bar']);
+it('can be transformed to json', function () {
+    $sheet = new Sheet(['foo' => 'bar']);
 
-        $this->assertInstanceOf(Jsonable::class, $sheet);
-        $this->assertEquals('{"foo":"bar"}', $sheet->toJson());
-    }
+    expect($sheet)->toBeInstanceOf(Jsonable::class);
+    expect($sheet->toJson())->toEqual('{"foo":"bar"}');
+});
 
-    #[Test]
-    public function it_is_json_serializable()
-    {
-        $sheet = new Sheet(['foo' => 'bar']);
+it('is json serializable', function () {
+    $sheet = new Sheet(['foo' => 'bar']);
 
-        $this->assertInstanceOf(JsonSerializable::class, $sheet);
-        $this->assertEquals('{"foo":"bar"}', json_encode($sheet));
-    }
+    expect($sheet)->toBeInstanceOf(JsonSerializable::class);
+    expect(json_encode($sheet))->toEqual('{"foo":"bar"}');
+});
 
-    #[Test]
-    public function it_serialized_to_json_when_casted_to_a_string()
-    {
-        $sheet = new Sheet(['foo' => 'bar']);
+it('serialized to json when casted to a string', function () {
+    $sheet = new Sheet(['foo' => 'bar']);
 
-        $this->assertInstanceOf(Jsonable::class, $sheet);
-        $this->assertEquals('{"foo":"bar"}', (string) $sheet);
-    }
-}
+    expect($sheet)->toBeInstanceOf(Jsonable::class);
+    expect((string) $sheet)->toEqual('{"foo":"bar"}');
+});

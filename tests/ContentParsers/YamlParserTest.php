@@ -1,36 +1,27 @@
 <?php
 
-namespace Spatie\Sheets\Tests\ContentParsers;
-
-use PHPUnit\Framework\Attributes\Test;
 use Spatie\Sheets\ContentParsers\YamlParser;
-use Spatie\Sheets\Tests\TestCase;
 
-class YamlParserTest extends TestCase
-{
-    #[Test]
-    public function it_converts_a_front_matter_document_to_attributes()
-    {
-        $yamlParser = $this->app->make(YamlParser::class);
+it('converts a front matter document to attributes', function () {
+    $yamlParser = $this->app->make(YamlParser::class);
 
-        $contents = implode("\n", [
-            'title: Hello, world!',
-            'attribute:',
-            '  data:',
-            '    - foo',
-            '    - bar',
-        ]);
+    $contents = implode("\n", [
+        'title: Hello, world!',
+        'attribute:',
+        '  data:',
+        '    - foo',
+        '    - bar',
+    ]);
 
-        $expected = [
-            'title' => 'Hello, world!',
-            'attribute' => [
-                'data' => [
-                    'foo',
-                    'bar',
-                ],
+    $expected = [
+        'title' => 'Hello, world!',
+        'attribute' => [
+            'data' => [
+                'foo',
+                'bar',
             ],
-        ];
+        ],
+    ];
 
-        $this->assertEquals($expected, $yamlParser->parse($contents));
-    }
-}
+    expect($yamlParser->parse($contents))->toEqual($expected);
+});

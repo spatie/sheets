@@ -1,35 +1,22 @@
 <?php
 
-namespace Spatie\Sheets\Tests\PathParsers;
-
-use PHPUnit\Framework\Attributes\Test;
 use Spatie\Sheets\PathParsers\SlugParser;
-use Spatie\Sheets\Tests\TestCase;
 
-class SlugParserTest extends TestCase
-{
-    #[Test]
-    public function it_extracts_a_slug_attribute_from_a_path()
-    {
-        $slugParser = new SlugParser();
+it('extracts a slug attribute from a path', function () {
+    $slugParser = new SlugParser();
 
-        $this->assertEquals(['slug' => 'hello-world'], $slugParser->parse('hello-world.md'));
-    }
+    expect($slugParser->parse('hello-world.md'))->toEqual(['slug' => 'hello-world']);
+});
 
-    #[Test]
-    public function it_extracts_a_slug_attribute_from_a_nested_path()
-    {
-        $slugParser = new SlugParser();
+it('extracts a slug attribute from a nested path', function () {
+    $slugParser = new SlugParser();
 
-        $this->assertEquals(['slug' => 'pages/hello-world'], $slugParser->parse('pages/hello-world.md'));
-    }
+    expect($slugParser->parse('pages/hello-world.md'))->toEqual(['slug' => 'pages/hello-world']);
+});
 
-    #[Test]
-    public function it_keeps_dots_that_are_not_part_of_the_extension()
-    {
-        $slugParser = new SlugParser();
+it('keeps dots that are not part of the extension', function () {
+    $slugParser = new SlugParser();
 
-        $this->assertEquals(['slug' => 'php-8.4-release'], $slugParser->parse('php-8.4-release.md'));
-        $this->assertEquals(['slug' => 'docs/v1.0/intro'], $slugParser->parse('docs/v1.0/intro.md'));
-    }
-}
+    expect($slugParser->parse('php-8.4-release.md'))->toEqual(['slug' => 'php-8.4-release']);
+    expect($slugParser->parse('docs/v1.0/intro.md'))->toEqual(['slug' => 'docs/v1.0/intro']);
+});

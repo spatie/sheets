@@ -1,30 +1,21 @@
 <?php
 
-namespace Spatie\Sheets\Tests\ContentParsers;
-
-use PHPUnit\Framework\Attributes\Test;
 use Spatie\Sheets\ContentParsers\MarkdownWithFrontMatterParser;
-use Spatie\Sheets\Tests\TestCase;
 
-class MarkdownWithFrontMatterParserTest extends TestCase
-{
-    #[Test]
-    public function it_converts_a_front_matter_document_to_attributes()
-    {
-        $markdownWithFrontMatterParser = $this->app->make(MarkdownWithFrontMatterParser::class);
+it('converts a front matter document to attributes', function () {
+    $markdownWithFrontMatterParser = $this->app->make(MarkdownWithFrontMatterParser::class);
 
-        $contents = implode("\n", [
-            '---',
-            'title: Hello, world!',
-            '---',
-            '# Hello, world!',
-        ]);
+    $contents = implode("\n", [
+        '---',
+        'title: Hello, world!',
+        '---',
+        '# Hello, world!',
+    ]);
 
-        $expected = [
-            'title' => 'Hello, world!',
-            'contents' => "<h1>Hello, world!</h1>\n",
-        ];
+    $expected = [
+        'title' => 'Hello, world!',
+        'contents' => "<h1>Hello, world!</h1>\n",
+    ];
 
-        $this->assertEquals($expected, $markdownWithFrontMatterParser->parse($contents));
-    }
-}
+    expect($markdownWithFrontMatterParser->parse($contents))->toEqual($expected);
+});

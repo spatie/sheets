@@ -1,43 +1,36 @@
 <?php
 
-namespace Spatie\Sheets\Tests\Integration;
-
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
-use PHPUnit\Framework\Attributes\Test;
 use Spatie\Sheets\PathParsers\SlugWithDateParser;
 use Spatie\Sheets\Sheets;
 use Spatie\Sheets\Tests\Integration\DummySheets\Post;
 
-class CustomSheetClassTest extends TestCase
-{
-    #[Test]
-    public function it_can_maintain_a_collection_with_a_custom_sheet_class()
-    {
-        $posts = $this->app->make(Sheets::class)->all();
+it('can maintain a collection with a custom sheet class', function () {
+    $posts = $this->app->make(Sheets::class)->all();
 
-        $this->assertInstanceOf(Collection::class, $posts);
-        $this->assertCount(1, $posts);
-        $this->assertContainsOnlyInstancesOf(Post::class, $posts);
-        $this->assertEquals('My first post', $posts[0]->title);
-        $this->assertEquals(Carbon::parse('1992-02-01'), $posts[0]->date);
-        $this->assertEquals('February 1st, 1992', $posts[0]->formatted_date);
-    }
+    expect($posts)->toBeInstanceOf(Collection::class);
+    expect($posts)->toHaveCount(1);
+    $this->assertContainsOnlyInstancesOf(Post::class, $posts);
+    expect($posts[0]->title)->toEqual('My first post');
+    expect($posts[0]->date)->toEqual(Carbon::parse('1992-02-01'));
+    expect($posts[0]->formatted_date)->toEqual('February 1st, 1992');
+});
 
-    protected function getEnvironmentSetUp($app)
-    {
-        $app['config']->set('filesystems.disks.posts', [
-            'driver' => 'local',
-            'root' => __DIR__.'/../fixtures/posts',
-        ]);
+beforeEach(function () {
+    $app = $this->app;
 
-        $app['config']->set('sheets', [
-            'collections' => [
-                'posts' => [
-                    'path_parser' => SlugWithDateParser::class,
-                    'sheet_class' => Post::class,
-                ],
+    $app['config']->set('filesystems.disks.posts', [
+        'driver' => 'local',
+        'root' => __DIR__.'/../fixtures/posts',
+    ]);
+
+    $app['config']->set('sheets', [
+        'collections' => [
+            'posts' => [
+                'path_parser' => SlugWithDateParser::class,
+                'sheet_class' => Post::class,
             ],
-        ]);
-    }
-}
+        ],
+    ]);
+});
