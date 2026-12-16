@@ -2,6 +2,18 @@
 
 All notable changes to `sheets` will be documented in this file
 
+## 1.12.5 - 2026-12-16
+
+### Maintenance
+
+- Convert the complete test suite to Pest 5 (#94), preserving all 45 tests and 118 assertions.
+- Require PHP 8.4 or later and Laravel 13 to match the Pest 5 dependency stack. Support for older PHP and Laravel versions has been removed.
+- Run CI on PHP 8.4, 8.5, and 8.6 with Laravel 13.
+
+No runtime source changes are included in this release.
+
+**Full changelog:** https://github.com/spatie/sheets/compare/1.12.4...1.12.5
+
 ## 1.12.4 - 2026-12-16
 
 ### Fixed
